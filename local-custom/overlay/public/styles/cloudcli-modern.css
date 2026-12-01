@@ -623,3 +623,23 @@ body:has(.cloudcli-composer-actions) [role="menu"]:not(.cloudcli-composer-action
 .cloudcli-token-row dd { margin: 0; font-variant-numeric: tabular-nums; font-family: ui-monospace, monospace; font-weight: 600; white-space: nowrap; }
 .cloudcli-token-note { font-size: 12px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
 .cloudcli-token-model { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; overflow-wrap: anywhere; }
+/* Delimited data uses its own scroll pane, including on narrow phone screens. */
+.cloudcli-delimited-preview { display:flex; flex-direction:column; height:100%; min-width:0; min-height:0; color:hsl(var(--foreground)); }
+.cloudcli-delimited-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:8px 12px; border-bottom:1px solid hsl(var(--border)); flex-shrink:0; }
+.cloudcli-delimited-toolbar > div { display:flex; gap:4px; }
+.cloudcli-delimited-preview button { padding:5px 10px; border:1px solid hsl(var(--border)); border-radius:6px; font-size:12px; background:hsl(var(--background)); }
+.cloudcli-delimited-preview button[aria-pressed="true"] { background:hsl(var(--accent)); color:hsl(var(--accent-foreground)); }
+.cloudcli-delimited-preview button:disabled { opacity:.4; cursor:default; }
+.cloudcli-delimited-preview button:focus-visible { outline:2px solid hsl(var(--ring)); outline-offset:2px; }
+.cloudcli-delimited-info { font-size:12px; color:hsl(var(--muted-foreground)); }
+.cloudcli-delimited-scroll { flex:1; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.cloudcli-delimited-scroll table { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:12px; line-height:1.6; font-variant-numeric:tabular-nums; }
+.cloudcli-delimited-scroll th,.cloudcli-delimited-scroll td { padding:8px 12px; border-right:1px solid hsl(var(--border)); border-bottom:1px solid hsl(var(--border)); max-width:280px; min-width:100px; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; vertical-align:top; }
+.cloudcli-delimited-scroll thead th { position:sticky; top:0; z-index:2; background:hsl(var(--muted)); font-weight:600; }
+.cloudcli-delimited-scroll tbody tr:nth-child(even) { background:hsl(var(--muted)/.35); }
+.cloudcli-delimited-scroll .cloudcli-delimited-number { position:sticky; left:0; min-width:48px; width:48px; text-align:right; background:hsl(var(--muted)); color:hsl(var(--muted-foreground)); z-index:1; }
+.cloudcli-delimited-scroll thead .cloudcli-delimited-number { z-index:3; }
+.cloudcli-delimited-pagination { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:8px 12px; border-top:1px solid hsl(var(--border)); font-size:12px; flex-shrink:0; }
+.cloudcli-delimited-pagination > span:first-child { margin-right:auto; }
+.cloudcli-delimited-source { flex:1; min-height:0; overflow:hidden; }
+.cloudcli-delimited-empty { padding:24px; font-size:13px; color:hsl(var(--muted-foreground)); }

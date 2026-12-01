@@ -23,6 +23,8 @@ try{
  await link.waitFor({state:'attached',timeout:30000});
  const href=await link.getAttribute('href');
  await link.click();await page.waitForTimeout(1800);
+ assert.ok((await page.locator('.cloudcli-delimited-scroll table').innerText()).includes('Sample01_Target'));
+ await page.getByRole('button',{name:'源文本',exact:true}).click();
  const editor=await page.locator('.cm-content').allTextContents();
  assert.equal(requests.at(-1).status,200);assert.ok(editor.join('').includes('Sample01_Target'));
  const samples=[{kind:'csv',path:new URL(requests.at(-1).url).searchParams.get('filePath')}];
