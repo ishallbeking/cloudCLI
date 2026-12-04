@@ -643,3 +643,4 @@ body:has(.cloudcli-composer-actions) [role="menu"]:not(.cloudcli-composer-action
 .cloudcli-delimited-pagination > span:first-child { margin-right:auto; }
 .cloudcli-delimited-source { flex:1; min-height:0; overflow:hidden; }
 .cloudcli-delimited-empty { padding:24px; font-size:13px; color:hsl(var(--muted-foreground)); }
+.chat-message table :is(th, td):first-child { min-width:6.5em; }
