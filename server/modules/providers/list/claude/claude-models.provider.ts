@@ -1,6 +1,11 @@
 import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+
+import { query } from '@anthropic-ai/claude-agent-sdk';
+import type { ModelInfo, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 
 import { sessionsDb } from '@/modules/database/index.js';
+import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
 import type { IProviderModels } from '@/shared/interfaces.js';
 import type {
   ProviderCurrentActiveModel,
@@ -276,20 +281,85 @@ const readClaudeSessionModelFromJsonl = async (
   return null;
 };
 
+function toClaudeModelOption(model: ModelInfo): ProviderModelOption {
+  const predefined = findClaudeModelOption(model.value);
+  const levels = model.supportedEffortLevels;
+  let effort = predefined?.effort;
+  if (model.supportsEffort === false) {
+    effort = undefined;
+  } else if (levels?.length) {
+    const values = levels.map(value => ({ value }));
+    const hasUltracode = predefined?.effort?.values.some(option => option.value === CLAUDE_ULTRACODE_EFFORT);
+    effort = {
+      ...(levels.includes('high') ? { default: 'high' } : {}),
+      values: hasUltracode && levels.includes('xhigh') ? [...values, ULTRACODE_EFFORT_OPTION] : values,
+    };
+  }
+  return {
+    value: model.value,
+    label: model.displayName || model.value,
+    description: model.description,
+    ...(effort ? { effort } : {}),
+  };
+}
+
+async function discoverClaudeModels(): Promise<ProviderModelsDefinition | null> {
+  const abortController = new AbortController();
+  const { signal } = abortController;
+  const timer = setTimeout(() => abortController.abort(), 5000);
+  let probe: ReturnType<typeof query> | undefined;
+  try {
+    // Keep the SDK control channel open for initialization without sending a
+    // user message. This creates neither an inference request nor a transcript.
+    const prompt = (async function* (): AsyncGenerator<SDKUserMessage> {
+      if (!signal.aborted) {
+        await new Promise<void>(resolve => signal.addEventListener('abort', () => resolve(), { once: true }));
+      }
+    })();
+    probe = query({ prompt, options: {
+      abortController,
+      cwd: tmpdir(),
+      pathToClaudeCodeExecutable: resolveClaudeCodeExecutablePath(),
+      settingSources: ['user'],
+      persistSession: false,
+      strictMcpConfig: true,
+      tools: [],
+    } });
+    const models = await probe.supportedModels();
+    const options = new Map<string, ProviderModelOption>();
+    for (const model of models) {
+      if (model.value?.trim() && !options.has(model.value)) {
+        options.set(model.value, toClaudeModelOption(model));
+      }
+    }
+    const first = options.keys().next().value;
+    return first ? { OPTIONS: [...options.values()], DEFAULT: options.has('default') ? 'default' : first } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    abortController.abort();
+    probe?.close();
+  }
+}
+
+/** Supplies the Providers service with Claude Code's model picker entries. */
 export class ClaudeProviderModels implements IProviderModels {
+  private cachedModels?: { definition: ProviderModelsDefinition; expiresAt: number };
+  private discovery?: Promise<ProviderModelsDefinition>;
+
   async getSupportedModels(): Promise<ProviderModelsDefinition> {
-    // claude creates a new jsonl file as a separate session for this request.
-    // As a result, it lists the workspace where this is invoked when it shouldn't.
-    //
-    // Disabled for now:
-    // const queryInstance = query({
-    //   prompt: 'Get supported models',
-    //   options: buildClaudeQueryOptions(),
-    // });
-    // const supportedModels = await queryInstance.supportedModels();
-    // queryInstance.close();
-    // return buildClaudeModelsDefinition(supportedModels);
-    return CLAUDE_PREDEFINED_MODELS;
+    if (this.cachedModels && this.cachedModels.expiresAt > Date.now()) {
+      return this.cachedModels.definition;
+    }
+    // The composer, command menu and model settings can request this at once.
+    // Share the CLI startup and keep failures on a shorter retry interval.
+    this.discovery ??= discoverClaudeModels().then(models => {
+      const definition = models ?? this.cachedModels?.definition ?? CLAUDE_PREDEFINED_MODELS;
+      this.cachedModels = { definition, expiresAt: Date.now() + (models ? 30_000 : 5_000) };
+      return definition;
+    }).finally(() => { this.discovery = undefined; });
+    return this.discovery;
   }
 
   async getCurrentActiveModel(sessionId?: string): Promise<ProviderCurrentActiveModel> {

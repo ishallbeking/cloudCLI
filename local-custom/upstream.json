@@ -614,6 +614,16 @@
       "path": "dist-server/server/modules/commands/tests/commands.test.js",
       "sha256": "e23e4e426ede8178a72fa6e82e1a8563a499d97166f1ab7d853bc4b64e8fbf80",
       "upstreamSha256": "4a21e984bcb0fdb350bf99ce9fe3fcb446f1f8b3c100d018a3d505ac384e7b5e"
+    },
+    {
+      "path": "server/modules/providers/list/claude/claude-models.provider.ts",
+      "sha256": "4f1b7a45820514ad00032a32a8367873b0a578fb7d746d82a54f44b8ec66884e",
+      "upstreamSha256": "47bee10a40332c59a265ba9aa3e32a2bb0ce6f680ed0d4e8ad1da57f6f3b9207"
+    },
+    {
+      "path": "dist-server/server/modules/providers/list/claude/claude-models.provider.js",
+      "sha256": "fa5fc1e83a2f135f626b6a4b96747b4fe6d79d68abdb161042708b33db574c62",
+      "upstreamSha256": "d9b6a7baf673db2e3534f032fae72b42ddc5d58f6df250cfc48a15ad8aa8c0c8"
     }
   ]
 }
