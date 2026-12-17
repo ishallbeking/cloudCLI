@@ -337,12 +337,12 @@
     },
     {
       "path": "public/styles/cloudcli-modern.css",
-      "sha256": "1015cf15d8bbdfd1c8e7caf0f151fe2305979239f9a5e11c4f31fc7d93c86dba",
+      "sha256": "1a85e5a9db3a754fac0d7a5502d1263361d603bb6fd237ff49b58abd9832658f",
       "upstreamSha256": null
     },
     {
       "path": "dist/index.html",
-      "sha256": "747ad57a31ce5fcbc57ca35d8952611f7d4f81d7dc55bbdcc8ce53d10d1e1618",
+      "sha256": "2fae566765fb3e35c76bf2afa4312a0b9c9af0116725348469091dc385633a51",
       "upstreamSha256": "131ac7a339c52716b55133ef87555e348c1caf31943240d68b201ff8e3fc8946"
     },
     {
