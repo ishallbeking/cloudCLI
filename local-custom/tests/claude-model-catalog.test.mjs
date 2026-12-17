@@ -15,6 +15,7 @@ test('discovers the configured Claude CLI catalog without sending a conversation
   const modelId = 'gateway/example[1m]';
   const models = [
     {value: 'default', displayName: 'Default'},
+    ...['opus', 'sonnet', 'haiku'].map(value => ({value, displayName: modelId, resolvedModel: modelId})),
     {value: modelId, displayName: 'Example · Gateway', description: 'via gateway', supportsEffort: true, supportedEffortLevels: ['low', 'high', 'xhigh']},
     {value: modelId, displayName: 'Duplicate'},
   ];
@@ -42,9 +43,11 @@ test('discovers the configured Claude CLI catalog without sending a conversation
     assert.equal(catalog, concurrent);
     assert.equal(await adapter.getSupportedModels(), catalog);
     assert.equal(catalog.DEFAULT, 'default');
-    assert.deepEqual(catalog.OPTIONS.map(row => row.value), ['default', modelId]);
-    assert.equal(catalog.OPTIONS[1].label, 'Example · Gateway');
-    assert.deepEqual(catalog.OPTIONS[1].effort?.values.map(option => option.value), ['low', 'high', 'xhigh']);
+    assert.deepEqual(catalog.OPTIONS.map(row => row.value), ['default', 'opus', 'sonnet', 'haiku', modelId]);
+    assert.deepEqual(catalog.OPTIONS.map(row => row.label), [
+      'Default', 'Opus · ' + modelId, 'Sonnet · ' + modelId, 'Haiku · ' + modelId, 'Example · Gateway',
+    ]);
+    assert.deepEqual(catalog.OPTIONS.at(-1).effort?.values.map(option => option.value), ['low', 'high', 'xhigh']);
     assert.equal(await readFile(trace, 'utf8'), 'no-session\n');
   } finally {
     if (previous === undefined) delete process.env.CLAUDE_CLI_PATH;

@@ -617,12 +617,12 @@
     },
     {
       "path": "server/modules/providers/list/claude/claude-models.provider.ts",
-      "sha256": "4f1b7a45820514ad00032a32a8367873b0a578fb7d746d82a54f44b8ec66884e",
+      "sha256": "3cefb40133146bf635084dc830e07579698b0d46e2f2a2cd347ec858dc65b62e",
       "upstreamSha256": "47bee10a40332c59a265ba9aa3e32a2bb0ce6f680ed0d4e8ad1da57f6f3b9207"
     },
     {
       "path": "dist-server/server/modules/providers/list/claude/claude-models.provider.js",
-      "sha256": "fa5fc1e83a2f135f626b6a4b96747b4fe6d79d68abdb161042708b33db574c62",
+      "sha256": "5f95747b764ae7100f55c47aa508f3d85bc5423ed2b49df7532c6e9c6b632350",
       "upstreamSha256": "d9b6a7baf673db2e3534f032fae72b42ddc5d58f6df250cfc48a15ad8aa8c0c8"
     }
   ]

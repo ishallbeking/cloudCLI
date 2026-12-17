@@ -284,6 +284,11 @@ const readClaudeSessionModelFromJsonl = async (
 function toClaudeModelOption(model: ModelInfo): ProviderModelOption {
   const predefined = findClaudeModelOption(model.value);
   const levels = model.supportedEffortLevels;
+  const displayName = model.displayName || model.value;
+  // Claude can give several built-in aliases the same upstream model as a label.
+  const label = predefined && model.value !== model.resolvedModel && displayName === model.resolvedModel
+    ? predefined.label + ' · ' + displayName
+    : displayName;
   let effort = predefined?.effort;
   if (model.supportsEffort === false) {
     effort = undefined;
@@ -297,7 +302,7 @@ function toClaudeModelOption(model: ModelInfo): ProviderModelOption {
   }
   return {
     value: model.value,
-    label: model.displayName || model.value,
+    label,
     description: model.description,
     ...(effort ? { effort } : {}),
   };
